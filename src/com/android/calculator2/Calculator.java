@@ -48,7 +48,6 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
 import androidx.constraintlayout.motion.widget.MotionLayout;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -309,17 +308,17 @@ public class Calculator extends AppCompatActivity
 
         setContentView(R.layout.activity_calculator);
         setupEdgeToEdge();
-        setSupportActionBar((Toolbar) findViewById(R.id.toolbar));
+        setSupportActionBar(findViewById(R.id.toolbar));
 
         // Hide all default options in the ActionBar.
         getSupportActionBar().setDisplayOptions(0);
 
         mMainCalculator = findViewById(R.id.main_calculator);
-        mModeView = (TextView) findViewById(R.id.mode);
-        mFormulaText = (CalculatorFormula) findViewById(R.id.formula);
-        mDeleteButton = (HapticButton) findViewById(R.id.del);
-        mResultText = (CalculatorResult) findViewById(R.id.result);
-        mFormulaContainer = (HorizontalScrollView) findViewById(R.id.formula_scroll_view);
+        mModeView = findViewById(R.id.mode);
+        mFormulaText = findViewById(R.id.formula);
+        mDeleteButton = findViewById(R.id.del);
+        mResultText = findViewById(R.id.result);
+        mFormulaContainer = findViewById(R.id.formula_scroll_view);
         mEvaluator = Evaluator.getInstance(this);
         mEvaluator.setCallback(mEvaluatorCallback);
         mResultText.setEvaluator(mEvaluator, Evaluator.MAIN_INDEX);
@@ -328,8 +327,8 @@ public class Calculator extends AppCompatActivity
         final TextView dpButton = findViewById(R.id.input_pad).findViewById(R.id.dec_point);
         dpButton.setText(getDecimalSeparator());
 
-        mInverseToggle = (TextView) findViewById(R.id.toggle_inv);
-        mModeToggle = (TextView) findViewById(R.id.toggle_mode);
+        mInverseToggle = findViewById(R.id.toggle_inv);
+        mModeToggle = findViewById(R.id.toggle_mode);
 
         mIsOneLine = mResultText.getVisibility() == View.INVISIBLE;
 
@@ -715,6 +714,8 @@ public class Calculator extends AppCompatActivity
             onEquals();
         } else if (id == R.id.del) {
             onDelete();
+        } else if (id == R.id.clr) {
+            onClear();
         } else if (id == R.id.toggle_inv) {
             final boolean selected = !mInverseToggle.isSelected();
             mInverseToggle.setSelected(selected);
@@ -740,6 +741,21 @@ public class Calculator extends AppCompatActivity
                 evaluateInstantIfNecessary();
             }
             return;
+        } else if (id == R.id.paren) {
+            // If we just added a function or left paren, add another.
+            // If we don't have any open parentheses, add a left one.
+            // If we end with a digit, symbolic constant, right parenthesis, or suffix operator, add
+            // a right one.
+            // If we end with an operator, add a left one.
+            if (!mEvaluator.getExpr(Evaluator.MAIN_INDEX).hasTrailingLeftParen() &&
+                    mEvaluator.getExpr(Evaluator.MAIN_INDEX).hasOpenParentheses() &&
+                    (mEvaluator.getExpr(Evaluator.MAIN_INDEX).hasTrailingRightParen() ||
+                            mEvaluator.getExpr(Evaluator.MAIN_INDEX).hasTrailingConstant() ||
+                            mEvaluator.getExpr(Evaluator.MAIN_INDEX).hasTrailingSuffix()))
+                addExplicitKeyToExpr(R.id.rparen);
+            else
+                addExplicitKeyToExpr(R.id.lparen);
+            redisplayAfterFormulaChange();
         } else {
             cancelIfEvaluating(false);
             if (haveUnprocessed()) {

@@ -66,10 +66,8 @@ class CalculatorExpr {
                                      // as a list of tokens.  Constant
                                      // tokens are always nonempty.
 
-    private static enum TokenKind { CONSTANT, OPERATOR, PRE_EVAL };
+    private enum TokenKind { CONSTANT, OPERATOR, PRE_EVAL };
     private static TokenKind[] tokenKindValues = TokenKind.values();
-    private final static BigInteger BIG_MILLION = BigInteger.valueOf(1000000);
-    private final static BigInteger BIG_BILLION = BigInteger.valueOf(1000000000);
 
     private static abstract class Token {
         abstract TokenKind kind();
@@ -137,9 +135,7 @@ class CalculatorExpr {
         Constant() {
             mWhole = "";
             mFraction = "";
-            // mSawDecimal = false;
-            // mExponent = 0;
-        };
+        }
 
         Constant(DataInput in) throws IOException {
             mWhole = in.readUTF();
@@ -226,7 +222,7 @@ class CalculatorExpr {
         }
 
         public boolean isEmpty() {
-            return (mSawDecimal == false && mWhole.isEmpty());
+            return (!mSawDecimal && mWhole.isEmpty());
         }
 
         /**
@@ -379,7 +375,7 @@ class CalculatorExpr {
     }
 
     CalculatorExpr() {
-        mExpr = new ArrayList<Token>();
+        mExpr = new ArrayList<>();
     }
 
     private CalculatorExpr(ArrayList<Token> expr) {
@@ -390,7 +386,7 @@ class CalculatorExpr {
      * Construct CalculatorExpr, by reading it from in.
      */
     CalculatorExpr(DataInput in) throws IOException {
-        mExpr = new ArrayList<Token>();
+        mExpr = new ArrayList<>();
         int size = in.readInt();
         for (int i = 0; i < size; ++i) {
             mExpr.add(newToken(in));
@@ -433,7 +429,10 @@ class CalculatorExpr {
             return false;
         }
         Token t = mExpr.get(s-1);
-        return t instanceof Constant;
+        if ((t instanceof Constant)) return true;
+        if (!(t instanceof Operator)) return false;
+        Operator o = (Operator)t;
+        return o.id == R.id.const_pi || o.id == R.id.const_e;
     }
 
     /**
@@ -446,6 +445,59 @@ class CalculatorExpr {
         if (!(t instanceof Operator)) return false;
         Operator o = (Operator)t;
         return (KeyMaps.isBinary(o.id));
+    }
+
+    /**
+     * Does this expression end with a suffix operator?
+     */
+    boolean hasTrailingSuffix() {
+        int s = mExpr.size();
+        if (s == 0) return false;
+        Token t = mExpr.get(s-1);
+        if (!(t instanceof Operator)) return false;
+        Operator o = (Operator)t;
+        return (KeyMaps.isSuffix(o.id));
+    }
+
+    /**
+     * Does this expression contain an unmatched lparen?
+     */
+    boolean hasOpenParentheses() {
+        int open = 0;
+        for (Token t : mExpr) {
+            if (!(t instanceof Operator)) continue;
+            int id = ((Operator) t).id;
+            if (id == R.id.lparen || KeyMaps.isFunc(id)) {
+                open++;
+            } else if (id == R.id.rparen) {
+                open--;
+            }
+        }
+        return open > 0;
+    }
+
+    /**
+     * Does this expression end with a left parenthesis?
+     */
+    boolean hasTrailingLeftParen() {
+        int s = mExpr.size();
+        if (s == 0) return false;
+        Token t = mExpr.get(s-1);
+        if (!(t instanceof Operator)) return false;
+        int id = ((Operator) t).id;
+        return id == R.id.lparen || KeyMaps.isFunc(id);
+    }
+
+    /**
+     * Does this expression end with a right parenthesis?
+     */
+    boolean hasTrailingRightParen() {
+        int s = mExpr.size();
+        if (s == 0) return false;
+        Token t = mExpr.get(s-1);
+        if (!(t instanceof Operator)) return false;
+        int id = ((Operator) t).id;
+        return id == R.id.rparen;
     }
 
     /**
@@ -653,9 +705,6 @@ class CalculatorExpr {
             mPrefixLength = len;
             mExprResolver = er;
         }
-        void write(DataOutput out) throws IOException {
-            out.writeBoolean(mDegreeMode);
-        }
     }
 
     private UnifiedReal toRadians(UnifiedReal x, EvalContext ec) {
@@ -854,10 +903,7 @@ class CalculatorExpr {
         if (!(t instanceof Operator)) return true;
         int id = ((Operator)(t)).id;
         if (KeyMaps.isBinary(id)) return false;
-        if (id == R.id.op_fact || id == R.id.rparen) {
-            return false;
-        }
-        return true;
+        return id != R.id.op_fact && id != R.id.rparen;
     }
 
     private EvalRet evalTerm(int i, EvalContext ec) throws SyntaxException {
@@ -1029,7 +1075,7 @@ class CalculatorExpr {
         // for positive and negative indices separately, but not their union. Currently we
         // just settle for reverse breadth-first-search order, which handles the common case
         // of simple dependency chains well.
-        ArrayList<Long> list = new ArrayList<Long>();
+        ArrayList<Long> list = new ArrayList<>();
         int scanned = 0;  // We've added expressions referenced by [0, scanned) to the list
         addReferencedExprs(list, er);
         while (scanned != list.size()) {

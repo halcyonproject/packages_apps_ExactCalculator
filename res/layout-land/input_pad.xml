@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-     SPDX-FileCopyrightText: 2023 The LineageOS Project
+     SPDX-FileCopyrightText: The LineageOS Project
      SPDX-License-Identifier: Apache-2.0
 -->
 <androidx.constraintlayout.widget.ConstraintLayout
@@ -13,21 +13,21 @@
     android:background="?colorSurface">
 
     <com.android.calculator2.HapticButton
-        android:id="@+id/lparen"
+        android:id="@+id/clr"
         style="@style/PadButtonStyle"
-        android:contentDescription="@string/desc_lparen"
-        android:text="@string/lparen"
-        android:theme="@style/Theme.Button.Operator"
+        android:contentDescription="@string/desc_clr"
+        android:text="@string/clr"
+        android:theme="@style/Theme.Button.Action"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/columnGuide4"
         app:layout_constraintTop_toBottomOf="@id/rowGuide3" />
 
     <com.android.calculator2.HapticButton
-        android:id="@+id/rparen"
+        android:id="@+id/paren"
         style="@style/PadButtonStyle"
-        android:contentDescription="@string/desc_rparen"
-        android:text="@string/rparen"
+        android:contentDescription="@string/desc_paren"
+        android:text="@string/paren"
         android:theme="@style/Theme.Button.Operator"
         app:layout_constraintBottom_toTopOf="@id/rowGuide3"
         app:layout_constraintEnd_toEndOf="parent"
@@ -180,9 +180,9 @@
         app:layout_constraintTop_toBottomOf="@id/rowGuide2" />
 
     <com.android.calculator2.HapticButton
-        android:id="@+id/dec_point"
+        android:id="@+id/digit_0"
         style="@style/PadButtonStyle"
-        android:contentDescription="@string/desc_dec_point"
+        android:text="@string/digit_0"
         android:theme="@style/Theme.Button.Numeric"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/columnGuide1"
@@ -190,9 +190,9 @@
         app:layout_constraintTop_toBottomOf="@id/rowGuide3" />
 
     <com.android.calculator2.HapticButton
-        android:id="@+id/digit_0"
+        android:id="@+id/dec_point"
         style="@style/PadButtonStyle"
-        android:text="@string/digit_0"
+        android:contentDescription="@string/desc_dec_point"
         android:theme="@style/Theme.Button.Numeric"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/columnGuide2"
@@ -203,7 +203,7 @@
         android:id="@+id/del"
         style="@style/PadButtonStyle.Image"
         android:contentDescription="@string/desc_del"
-        android:theme="@style/Theme.Button.Numeric"
+        android:theme="@style/Theme.Button.Clear"
         app:icon="@drawable/ic_del"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/columnGuide3"
@@ -215,7 +215,7 @@
         style="@style/PadButtonStyle"
         android:contentDescription="@string/desc_eq"
         android:text="@string/eq"
-        android:theme="@style/Theme.Button.Action"
+        android:theme="@style/Theme.Button.Equals"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/columnGuide4"
         app:layout_constraintStart_toEndOf="@id/columnGuide3"
